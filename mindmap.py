@@ -75,7 +75,11 @@ def build_mindmap_html(markdown_text: str) -> str:
         "var md=document.getElementById('md').textContent;"
         "var t=new markmap.Transformer();"
         "var root=t.transform(md).root;"
-        "var mm=markmap.Markmap.create('#mindmap',null,root);"
+        "var palette=['#7c2e3a','#a85864','#6e6e73','#979695','#5a1f28','#c88a94'];"
+        "var opts={color:function(node){var p=(node.state&&node.state.path)||'0';"
+        "var i=p.split('.').reduce(function(a,x){return a+parseInt(x||0,10);},0);"
+        "return palette[i%palette.length];}};"
+        "var mm=markmap.Markmap.create('#mindmap',opts,root);"
         "requestAnimationFrame(function(){mm.fit();});"
         "window.addEventListener('resize',function(){mm.fit();});"
         "})();</script>"
@@ -84,5 +88,5 @@ def build_mindmap_html(markdown_text: str) -> str:
     srcdoc = html_mod.escape(inner, quote=True)
     return (
         '<iframe srcdoc="' + srcdoc + '" '
-        'style="width:100%;height:620px;border:1px solid #d9d5ff;border-radius:8px;"></iframe>'
+        'style="width:100%;height:620px;border:1px solid #d8d8db;"></iframe>'
     )

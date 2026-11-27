@@ -8,30 +8,30 @@ from questions import generate_quiz
 from splash import splash_bg_data, BRAND, TAGLINE
 from exporter import export_bundle
 
-# 紫色系主题（色值：#ffffff/#f3f1ff/#d9d5ff/#b6b1e0/#7a779f）
-PURPLE_THEME = gr.themes.Soft(
+# 灰酒红学院派主题（深炭灰#2f2f33+酒红#7c2e3a+暖灰+纸白）
+ACADEMIC_THEME = gr.themes.Soft(
     primary_hue=gr.themes.Color(
-        c50="#f3f1ff", c100="#e9e5ff", c200="#d9d5ff", c300="#c4bff0",
-        c400="#b6b1e0", c500="#9d97cc", c600="#8a85b8", c700="#7a779f",
-        c800="#656285", c900="#524f6b", c950="#3a384d",
+        c50="#f7ecee", c100="#eed7db", c200="#ddb3ba", c300="#c88a94",
+        c400="#a85864", c500="#7c2e3a", c600="#6b2630", c700="#5a1f28",
+        c800="#4a1920", c900="#3a1319", c950="#270d11",
     ),
     neutral_hue=gr.themes.Color(
-        c50="#f7f6fa", c100="#f3f1ff", c200="#e9e7f2", c300="#d9d5ff",
-        c400="#b6b1e0", c500="#9a95b8", c600="#7a779f", c700="#656285",
-        c800="#4d4a66", c900="#363447", c950="#24232f",
+        c50="#f6f5f4", c100="#edeceb", c200="#dad9d8", c300="#bcbbba",
+        c400="#979695", c500="#787776", c600="#605f5e", c700="#4d4c4b",
+        c800="#3a3938", c900="#2f2f33", c950="#222221",
     ),
 ).set(
-    body_background_fill="#f3f1ff",
+    body_background_fill="#f5f4f3",
     block_background_fill="#ffffff",
-    button_primary_background_fill="#7a779f",
-    button_primary_background_fill_hover="#656285",
+    button_primary_background_fill="#7c2e3a",
+    button_primary_background_fill_hover="#63222d",
     button_primary_text_color="#ffffff",
-    border_color_primary="#d9d5ff",
+    border_color_primary="#d8d8db",
 )
 
 CUSTOM_CSS = """
-h1 { color: #524f6b; }
-.selected, [aria-selected="true"] { color: #7a779f; font-weight: 600; }
+h1 { color: #2f2f33; }
+.selected, [aria-selected="true"] { color: #7c2e3a; font-weight: 600; }
 
 /* 隐藏Gradio默认footer（API入口、Gradio标识、英文设置面板入口） */
 footer { display: none !important; }
@@ -46,7 +46,8 @@ footer { display: none !important; }
   border: none !important; box-shadow: none !important;
   border-radius: 0 !important;
   background-image: url('data:image/jpeg;base64,__SPLASH_BG__');
-  background-size: cover; background-position: center;
+  background-size: contain; background-position: center;
+  background-repeat: no-repeat; background-color: #f5f2ee;
   overflow: hidden;
 }
 #mg-splash .gr-group, #mg-splash .styler {
@@ -54,24 +55,36 @@ footer { display: none !important; }
   box-shadow: none !important; border-radius: 0; margin: 0;
 }
 #mg-splash .styler {
-  position: absolute; inset: 0;
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 16px;
+  position: absolute; inset: 0; display: block;
 }
 #mg-splash .block, #mg-splash .block .wrap, #mg-splash .prose {
   padding: 0; margin: 0; background: transparent !important;
   border: none !important; box-shadow: none !important;
 }
+#mg-splash-brand {
+  position: absolute; left: 6%; top: 60%; z-index: 2; pointer-events: none;
+}
 #mg-splash-brand p {
-  color: #ffffff !important; font-size: 60px; font-weight: 700;
-  letter-spacing: 4px; margin: 0;
-  text-shadow: 0 0 24px rgba(182,177,224,.9), 0 4px 30px rgba(90,82,130,.6);
+  color: #2f2f33 !important; font-size: 52px; font-weight: 700;
+  letter-spacing: 4px; margin: 0; line-height: 1.1;
+  text-shadow: 0 0 24px rgba(255,255,255,.8), 0 3px 18px rgba(124,46,58,.18);
+}
+#mg-splash-tagline {
+  position: absolute; left: 6%; top: calc(60% + 58px);
+  z-index: 2; pointer-events: none;
 }
 #mg-splash-tagline p {
-  color: #f3f1ff !important; font-size: 18px; letter-spacing: 6px;
-  margin: 0; text-shadow: 0 2px 12px rgba(90,82,130,.6);
+  color: #7c2e3a !important; font-size: 18px; letter-spacing: 6px;
+  margin: 0; text-shadow: 0 1px 10px rgba(255,255,255,.7);
 }
-#mg-splash-btn { margin-top: 22px; padding: 10px 40px; }
+/* 透明热区：铺满整个启动页，任意位置可点击进入，无可见按钮样式 */
+#mg-splash-hit {
+  position: absolute; inset: 0; z-index: 1;
+  width: 100%; height: 100%; min-height: 100%;
+  margin: 0; padding: 0; cursor: pointer;
+  background: transparent !important; color: transparent !important;
+  border: none !important; box-shadow: none !important; border-radius: 0 !important;
+}
 """.replace("__SPLASH_BG__", splash_bg_data())
 
 NUM_QUIZ = 5
@@ -153,7 +166,7 @@ def process(file, progress=gr.Progress()):
         try:
             mindmap_html = f_mm.result()
         except Exception as err:
-            mindmap_html = f"<div style='padding:16px;color:#7a779f'>思维导图生成失败：{err}</div>"
+            mindmap_html = f"<div style='padding:16px;color:#6e6e73'>思维导图生成失败：{err}</div>"
         try:
             qs = f_q.result()
         except Exception:
@@ -330,7 +343,8 @@ with gr.Blocks(title="MindGrove - AI学习资料整理助手") as demo:
     with gr.Group(elem_id="mg-splash", visible=True) as splash_group:
         gr.Markdown(BRAND, elem_id="mg-splash-brand")
         gr.Markdown(TAGLINE, elem_id="mg-splash-tagline")
-        enter_btn = gr.Button("进入应用", variant="primary", elem_id="mg-splash-btn")
+        # 无文字透明热区：铺满整个启动页，点击任意位置进入，不显示可见按钮
+        enter_btn = gr.Button("", elem_id="mg-splash-hit")
 
     gr.Markdown("# MindGrove\n上传课程课件，自动生成结构化笔记、思维导图与自测题。")
     file_in = gr.File(label="上传课件（PDF/PPT/Word）",
@@ -408,4 +422,4 @@ with gr.Blocks(title="MindGrove - AI学习资料整理助手") as demo:
 
 if __name__ == "__main__":
     demo.queue(max_size=10, default_concurrency_limit=2)
-    demo.launch(theme=PURPLE_THEME, css=CUSTOM_CSS)
+    demo.launch(theme=ACADEMIC_THEME, css=CUSTOM_CSS)
